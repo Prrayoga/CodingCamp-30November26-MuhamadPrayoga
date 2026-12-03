@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taskly - Daily Workspace</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Prevent theme flash before stylesheets apply -->
+    <script>
+        try {
+            if (localStorage.getItem('theme') === 'dark') {
+                document.documentElement.classList.add('dark');
+            }
+        } catch (_) {}
+    </script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="font-sans min-h-screen flex flex-col">
+
+    <header class="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-4">
+        <div class="neo-card px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5 min-w-0">
+                <span class="brand-mark" aria-hidden="true">T</span>
+                <div class="min-w-0">
+                    <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-none">Taskly</h1>
+                    <button
+                        type="button"
+                        id="userNameBtn"
+                        class="mt-1 inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-accent transition-colors text-left"
+                        aria-label="Edit display name"
+                    >
+                        <span id="greetingText">Good Morning, Guest</span>
+                        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 20h9" />
+                            <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3 sm:gap-4 ml-auto">
+                <div class="text-right">
+                    <p id="currentTime" class="text-lg sm:text-xl font-extrabold tabular-nums leading-tight">--:--:--</p>
+                    <p id="currentDate" class="text-xs sm:text-sm font-medium text-muted">Loading date...</p>
+                </div>
+
+                <button
+                    type="button"
+                    id="themeToggle"
+                    class="neo-btn neo-btn-secondary w-11 h-11 p-0 inline-flex items-center justify-center shrink-0"
+                    aria-label="Switch to dark mode"
+                    aria-pressed="false"
+                >
+                    <svg id="iconMoon" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                    </svg>
+                    <svg id="iconSun" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4" />
+                        <path d="M12 2v2" />
+                        <path d="M12 20v2" />
+                        <path d="m4.93 4.93 1.41 1.41" />
+                        <path d="m17.66 17.66 1.41 1.41" />
+                        <path d="M2 12h2" />
+                        <path d="M20 12h2" />
+                        <path d="m6.34 17.66-1.41 1.41" />
+                        <path d="m19.07 4.93-1.41 1.41" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pb-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- Primary Focal Column: Tasks -->
+            <section class="lg:col-span-7 neo-card p-5 sm:p-6" aria-labelledby="tasksHeading">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                    <div>
+                        <h2 id="tasksHeading" class="text-xl font-extrabold tracking-tight">Tasks</h2>
+                        <p id="taskProgressLabel" class="text-sm font-medium text-muted mt-0.5">0 of 0 completed</p>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <label for="sortTasks" class="sr-only">Sort tasks</label>
+                        <select id="sortTasks" class="neo-input h-11 px-3 text-sm font-semibold">
+                            <option value="default">Default order</option>
+                            <option value="priority">Priority (High first)</option>
+                            <option value="name">Name (A-Z)</option>
+                            <option value="incomplete">Pending first</option>
+                            <option value="completed">Completed first</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Task Progress Bar & Live Counts -->
+                <div class="mb-5">
+                    <div
+                        class="progress-track"
+                        role="progressbar"
+                        id="taskProgressBar"
+                        aria-label="Task completion progress"
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                        aria-valuenow="0"
+                    >
+                        <div id="taskProgressFill" class="progress-fill" style="width: 0%;"></div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3 mt-3">
+                        <div class="stat-tile">
+                            <span class="text-xs font-semibold text-muted uppercase tracking-wide">Total</span>
+                            <span id="totalTasks" class="text-xl font-extrabold tabular-nums">0</span>
+                        </div>
+                        <div class="stat-tile stat-tile-success">
+                            <span class="text-xs font-semibold uppercase tracking-wide">Done</span>
+                            <span id="completedTasks" class="text-xl font-extrabold tabular-nums">0</span>
+                        </div>
+                        <div class="stat-tile stat-tile-secondary">
+                            <span class="text-xs font-semibold uppercase tracking-wide">Pending</span>
+                            <span id="pendingTasks" class="text-xl font-extrabold tabular-nums">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add Task Form -->
+                <form id="taskForm" class="mb-5" novalidate>
+                    <div class="flex flex-col sm:flex-row gap-2.5">
+                        <div class="flex-1 min-w-0">
+                            <label for="taskInput" class="sr-only">New task description</label>
+                            <input
+                                type="text"
+                                id="taskInput"
+                                maxlength="200"
+                                autocomplete="off"
+                                placeholder="Add a task for today..."
+                                class="neo-input w-full h-11 px-3.5 text-sm sm:text-base font-medium"
+                            >
+                        </div>
+
+                        <div class="flex gap-2.5">
+                            <label for="taskPriority" class="sr-only">Task priority</label>
+                            <select id="taskPriority" class="neo-input h-11 px-3 text-sm font-semibold">
+                                <option value="low">Low</option>
+                                <option value="medium" selected>Medium</option>
+                                <option value="high">High</option>
+                            </select>
+
+                            <button type="submit" id="addTaskBtn" class="neo-btn neo-btn-primary h-11 px-5 text-sm font-bold whitespace-nowrap flex-1 sm:flex-none">
+                                Add task
+                            </button>
+                        </div>
+                    </div>
+                    <p id="taskFormError" class="form-error hidden mt-2 text-sm font-semibold" role="alert"></p>
+                </form>
+
+                <!-- Task List -->
+                <ul id="tasksList" class="space-y-3" aria-label="Task list"></ul>
+
+                <!-- Empty State -->
+                <div id="emptyState" class="empty-box text-center py-10 px-4">
+                    <p class="text-base font-bold">No tasks yet</p>
+                    <p class="text-sm text-muted mt-1">Type a task above and press Enter to start your list.</p>
+                </div>
+            </section>
+
+            <!-- Supporting Column: Focus Timer + Quick Links -->
+            <div class="lg:col-span-5 space-y-6">
+
+                <!-- Focus Timer -->
+                <section class="neo-card overflow-hidden" aria-labelledby="timerHeading">
+                    <div class="panel-band px-5 py-3.5 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <h2 id="timerHeading" class="text-lg font-extrabold tracking-tight">Focus Timer</h2>
+                            <span id="timerPresetBadge" class="neo-chip">25 min</span>
+                        </div>
+
+                        <button
+                            type="button"
+                            id="settingsTimer"
+                            class="neo-btn neo-btn-ghost w-11 h-11 p-0 inline-flex items-center justify-center"
+                            aria-label="Timer settings"
+                        >
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <line x1="4" y1="21" x2="4" y2="14" />
+                                <line x1="4" y1="10" x2="4" y2="3" />
+                                <line x1="12" y1="21" x2="12" y2="12" />
+                                <line x1="12" y1="8" x2="12" y2="3" />
+                                <line x1="20" y1="21" x2="20" y2="16" />
+                                <line x1="20" y1="12" x2="20" y2="3" />
+                                <line x1="2" y1="14" x2="6" y2="14" />
+                                <line x1="10" y1="8" x2="14" y2="8" />
+                                <line x1="18" y1="16" x2="22" y2="16" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="p-6 text-center">
+                        <div class="relative inline-flex items-center justify-center">
+                            <svg class="w-44 h-44 -rotate-90" viewBox="0 0 180 180" aria-hidden="true">
+                                <circle cx="90" cy="90" r="78" class="timer-track" stroke-width="10" fill="none" />
+                                <circle
+                                    id="timerCircle"
+                                    cx="90"
+                                    cy="90"
+                                    r="78"
+                                    class="timer-progress"
+                                    stroke-width="10"
+                                    fill="none"
+                                    stroke-dasharray="490.09"
+                                    stroke-dashoffset="0"
+                                    stroke-linecap="round"
+                                />
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                <span id="timerDisplay" class="text-4xl font-extrabold tabular-nums tracking-tight">25:00</span>
+                                <span id="timerStatus" class="text-xs font-semibold text-muted mt-1">Ready</span>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap justify-center gap-2.5 mt-6">
+                            <button type="button" id="startTimer" class="neo-btn neo-btn-primary h-11 px-5 text-sm font-bold inline-flex items-center gap-2">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <polygon points="6 4 20 12 6 20 6 4" />
+                                </svg>
+                                <span id="startTimerLabel">Start</span>
+                            </button>
+
+                            <button type="button" id="pauseTimer" class="neo-btn neo-btn-secondary h-11 px-5 text-sm font-bold inline-flex items-center gap-2" disabled>
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <rect x="6" y="4" width="4" height="16" rx="1" />
+                                    <rect x="14" y="4" width="4" height="16" rx="1" />
+                                </svg>
+                                <span>Pause</span>
+                            </button>
+
+                            <button type="button" id="resetTimer" class="neo-btn neo-btn-ghost h-11 px-4 text-sm font-bold inline-flex items-center gap-1.5">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                                    <path d="M3 3v5h5" />
+                                </svg>
+                                <span>Reset</span>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Quick Links -->
+                <section class="neo-card p-5 sm:p-6" aria-labelledby="linksHeading">
+                    <div class="flex items-center justify-between gap-2 mb-4">
+                        <h2 id="linksHeading" class="text-lg font-extrabold tracking-tight">Quick Links</h2>
+                        <button type="button" id="addLinkBtn" class="neo-btn neo-btn-secondary h-11 px-3.5 text-sm font-bold inline-flex items-center gap-1.5">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                                <line x1="12" y1="5" x2="12" y2="19" />
+                                <line x1="5" y1="12" x2="19" y2="12" />
+                            </svg>
+                            <span>Add link</span>
+                        </button>
+                    </div>
+
+                    <ul id="quickLinksContainer" class="space-y-2.5" aria-label="Quick links list"></ul>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <footer class="w-full max-w-6xl mx-auto px-4 sm:px-6 pb-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-muted pt-3 border-t border-subtle">
+            <span>Taskly saves your data locally in this browser.</span>
+            <span>Shortcuts: <kbd class="neo-kbd">Ctrl/Cmd + K</kbd> new task, <kbd class="neo-kbd">Esc</kbd> close dialog</span>
+        </div>
+    </footer>
+
+    <!-- Toast Region -->
+    <div id="toastRegion" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-[calc(100vw-2.5rem)] sm:w-auto pointer-events-none" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Dialog: Edit Task -->
+    <dialog id="editTaskDialog" class="neo-dialog" aria-labelledby="editTaskTitle">
+        <form id="editTaskForm" class="p-6" novalidate>
+            <div class="flex items-center justify-between gap-3 mb-4">
+                <h3 id="editTaskTitle" class="text-lg font-extrabold">Edit task</h3>
+                <button type="button" class="dialog-close neo-btn neo-btn-ghost w-11 h-11 p-0 inline-flex items-center justify-center" aria-label="Close dialog">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label for="editTaskInput" class="block text-sm font-bold mb-1.5">Task</label>
+                    <input type="text" id="editTaskInput" maxlength="200" class="neo-input w-full h-11 px-3.5 text-sm font-medium">
+                </div>
+
+                <div>
+                    <label for="editTaskPriority" class="block text-sm font-bold mb-1.5">Priority</label>
+                    <select id="editTaskPriority" class="neo-input w-full h-11 px-3.5 text-sm font-semibold">
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </div>
+
+                <p id="editTaskError" class="form-error hidden text-sm font-semibold" role="alert"></p>
+            </div>
+
+            <div class="flex justify-end gap-2.5 mt-6">
+                <button type="button" id="cancelEdit" class="neo-btn neo-btn-ghost h-11 px-4 text-sm font-bold">Cancel</button>
+                <button type="submit" id="saveEdit" class="neo-btn neo-btn-primary h-11 px-5 text-sm font-bold">Save changes</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- Dialog: Add Quick Link -->
+    <dialog id="addLinkDialog" class="neo-dialog" aria-labelledby="addLinkTitle">
+        <form id="addLinkForm" class="p-6" novalidate>
+            <div class="flex items-center justify-between gap-3 mb-4">
+                <h3 id="addLinkTitle" class="text-lg font-extrabold">Add quick link</h3>
+                <button type="button" class="dialog-close neo-btn neo-btn-ghost w-11 h-11 p-0 inline-flex items-center justify-center" aria-label="Close dialog">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label for="linkNameInput" class="block text-sm font-bold mb-1.5">Label</label>
+                    <input type="text" id="linkNameInput" maxlength="60" placeholder="Gmail" class="neo-input w-full h-11 px-3.5 text-sm font-medium">
+                </div>
+
+                <div>
+                    <label for="linkUrlInput" class="block text-sm font-bold mb-1.5">URL</label>
+                    <input type="url" id="linkUrlInput" placeholder="https://mail.google.com" class="neo-input w-full h-11 px-3.5 text-sm font-medium">
+                </div>
+
+                <p id="addLinkError" class="form-error hidden text-sm font-semibold" role="alert"></p>
+            </div>
+
+            <div class="flex justify-end gap-2.5 mt-6">
+                <button type="button" id="cancelLink" class="neo-btn neo-btn-ghost h-11 px-4 text-sm font-bold">Cancel</button>
+                <button type="submit" id="saveLink" class="neo-btn neo-btn-primary h-11 px-5 text-sm font-bold">Save link</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- Dialog: Timer Settings -->
+    <dialog id="timerSettingsDialog" class="neo-dialog" aria-labelledby="timerSettingsTitle">
+        <form id="timerSettingsForm" class="p-6" novalidate>
+            <div class="flex items-center justify-between gap-3 mb-4">
+                <h3 id="timerSettingsTitle" class="text-lg font-extrabold">Timer settings</h3>
+                <button type="button" class="dialog-close neo-btn neo-btn-ghost w-11 h-11 p-0 inline-flex items-center justify-center" aria-label="Close dialog">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                </button>
+            </div>
+
+            <div>
+                <label for="timerDurationInput" class="block text-sm font-bold mb-1.5">Focus duration (1 to 120 minutes)</label>
+                <input type="number" id="timerDurationInput" min="1" max="120" value="25" class="neo-input w-full h-11 px-3.5 text-sm font-semibold tabular-nums">
+                <p id="timerSettingsError" class="form-error hidden mt-2 text-sm font-semibold" role="alert"></p>
+            </div>
+
+            <div class="flex justify-end gap-2.5 mt-6">
+                <button type="button" id="cancelTimerSettings" class="neo-btn neo-btn-ghost h-11 px-4 text-sm font-bold">Cancel</button>
+                <button type="submit" id="saveTimerSettings" class="neo-btn neo-btn-primary h-11 px-5 text-sm font-bold">Save duration</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- Dialog: Display Name -->
+    <dialog id="userNameDialog" class="neo-dialog" aria-labelledby="userNameTitle">
+        <form id="userNameForm" class="p-6" novalidate>
+            <div class="flex items-center justify-between gap-3 mb-4">
+                <h3 id="userNameTitle" class="text-lg font-extrabold">Display name</h3>
+                <button type="button" class="dialog-close neo-btn neo-btn-ghost w-11 h-11 p-0 inline-flex items-center justify-center" aria-label="Close dialog">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                </button>
+            </div>
+
+            <div>
+                <label for="userNameInput" class="block text-sm font-bold mb-1.5">Your name</label>
+                <input type="text" id="userNameInput" maxlength="40" placeholder="Your name" class="neo-input w-full h-11 px-3.5 text-sm font-medium">
+                <p id="userNameError" class="form-error hidden mt-2 text-sm font-semibold" role="alert"></p>
+            </div>
+
+            <div class="flex justify-end gap-2.5 mt-6">
+                <button type="button" id="cancelUserName" class="neo-btn neo-btn-ghost h-11 px-4 text-sm font-bold">Cancel</button>
+                <button type="submit" id="saveUserName" class="neo-btn neo-btn-primary h-11 px-5 text-sm font-bold">Save name</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script src="js/app.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/greeting.js"></script>
+    <script src="js/timer.js"></script>
+    <script src="js/tasks.js"></script>
+    <script src="js/quicklinks.js"></script>
+</body>
+</html>

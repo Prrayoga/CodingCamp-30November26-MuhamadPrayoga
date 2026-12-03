@@ -1,0 +1,496 @@
+:root {
+    --bg: #FDF7FA;
+    --surface: #FFFFFF;
+    --surface-subtle: #FBEFF5;
+    --primary: #F5B8D2;
+    --primary-hover: #ED9FC1;
+    --secondary: #FADEEB;
+    --secondary-hover: #F6CCE0;
+    --accent: #D972A2;
+    --accent-text: #9E3468;
+    --border: #442E3B;
+    --border-subtle: #ECD6E1;
+    --shadow-color: #442E3B;
+    --text: #36252F;
+    --text-muted: #664D5B;
+    --text-on-pastel: #36252F;
+    --success: #C8E6C9;
+    --warning: #F8E7AC;
+    --danger: #F2B5B5;
+    --danger-text: #8F2434;
+    --radius-sm: 10px;
+    --radius-md: 12px;
+    --radius-lg: 14px;
+}
+
+html.dark {
+    --bg: #21161C;
+    --surface: #2B1D25;
+    --surface-subtle: #372530;
+    --primary: #F5B8D2;
+    --primary-hover: #F9CBE0;
+    --secondary: #472E3D;
+    --secondary-hover: #56384A;
+    --accent: #E285B0;
+    --accent-text: #F7BED8;
+    --border: #916D80;
+    --border-subtle: #4A3441;
+    --shadow-color: #130B10;
+    --text: #FAF2F6;
+    --text-muted: #D4BAC7;
+    --text-on-pastel: #261820;
+    --success: #B8DFB9;
+    --warning: #F2DC94;
+    --danger: #EFA8AE;
+    --danger-text: #F9C6CB;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--bg);
+    color: var(--text);
+    transition: background-color 180ms ease, color 180ms ease;
+}
+
+/* Interactive affordances and keyboard focus */
+a[href],
+button:not(:disabled),
+select:not(:disabled),
+input[type="checkbox"]:not(:disabled),
+label[for] {
+    cursor: pointer;
+}
+
+button:disabled,
+select:disabled,
+input:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+:where(a, button, input, select, summary, [tabindex]):focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* Text & border helpers */
+.text-muted {
+    color: var(--text-muted);
+}
+
+.text-accent {
+    color: var(--accent-text);
+}
+
+.border-subtle {
+    border-color: var(--border-subtle);
+}
+
+.form-error {
+    color: var(--danger-text);
+}
+
+/* Brand mark */
+.brand-mark {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-sm);
+    background-color: var(--primary);
+    color: var(--text-on-pastel);
+    border: 2px solid var(--border);
+    box-shadow: 2px 2px 0 var(--shadow-color);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1.125rem;
+    flex-shrink: 0;
+}
+
+/* Primary card surface */
+.neo-card {
+    background-color: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: 3px 3px 0 var(--shadow-color);
+}
+
+.panel-band {
+    background-color: var(--secondary);
+    border-bottom: 1.5px solid var(--border);
+}
+
+/* Buttons */
+.neo-btn {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    box-shadow: 3px 3px 0 var(--shadow-color);
+    transition: transform 120ms ease, box-shadow 120ms ease, background-color 150ms ease;
+}
+
+.neo-btn:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--shadow-color);
+}
+
+.neo-btn:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--shadow-color);
+}
+
+.neo-btn-primary {
+    background-color: var(--primary);
+    color: var(--text-on-pastel);
+}
+
+.neo-btn-primary:hover:not(:disabled) {
+    background-color: var(--primary-hover);
+}
+
+.neo-btn-secondary {
+    background-color: var(--secondary);
+    color: var(--text);
+}
+
+.neo-btn-secondary:hover:not(:disabled) {
+    background-color: var(--secondary-hover);
+}
+
+.neo-btn-ghost {
+    background-color: var(--surface);
+    color: var(--text);
+}
+
+.neo-btn-ghost:hover:not(:disabled) {
+    background-color: var(--surface-subtle);
+}
+
+/* Compact icon actions inside cards */
+.icon-btn {
+    min-width: 40px;
+    min-height: 40px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid transparent;
+    color: var(--text-muted);
+    background-color: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+@media (max-width: 640px), (pointer: coarse) {
+    .icon-btn {
+        min-width: 44px;
+        min-height: 44px;
+    }
+}
+
+.icon-btn:hover:not(:disabled) {
+    background-color: var(--surface-subtle);
+    border-color: var(--border);
+    color: var(--text);
+}
+
+.icon-btn-danger:hover:not(:disabled) {
+    background-color: var(--danger);
+    border-color: var(--border);
+    color: var(--text-on-pastel);
+}
+
+/* Inputs and selects */
+.neo-input {
+    background-color: var(--surface);
+    color: var(--text);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    transition: background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.neo-input::placeholder {
+    color: var(--text-muted);
+    opacity: 0.85;
+}
+
+.neo-input:focus {
+    background-color: var(--surface);
+    box-shadow: 2px 2px 0 var(--accent);
+}
+
+/* Progress bar & stats */
+.progress-track {
+    width: 100%;
+    height: 12px;
+    background-color: var(--secondary);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background-color: var(--accent);
+    transition: width 220ms ease;
+}
+
+.stat-tile {
+    padding: 0.625rem 0.75rem;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    background-color: var(--surface-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.stat-tile-success {
+    background-color: var(--success);
+    color: var(--text-on-pastel);
+}
+
+.stat-tile-secondary {
+    background-color: var(--secondary);
+    color: var(--text);
+}
+
+/* Chips & priority badges */
+.neo-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem 0.55rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    background-color: var(--surface);
+    color: var(--text);
+}
+
+.priority-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem 0.55rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-on-pastel);
+    white-space: nowrap;
+}
+
+.priority-low {
+    background-color: var(--success);
+}
+
+.priority-medium {
+    background-color: var(--warning);
+}
+
+.priority-high {
+    background-color: var(--danger);
+}
+
+/* Task cards */
+.task-card {
+    background-color: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: 3px 3px 0 var(--shadow-color);
+    padding: 0.875rem 1rem;
+    transition: background-color 150ms ease, transform 120ms ease, box-shadow 120ms ease;
+}
+
+.task-card:hover {
+    background-color: var(--surface-subtle);
+}
+
+.task-card.dragging {
+    opacity: 0.5;
+}
+
+.task-card.drag-over {
+    border-style: dashed;
+    background-color: var(--secondary);
+}
+
+.task-card.task-completed {
+    background-color: var(--surface-subtle);
+    box-shadow: 2px 2px 0 var(--border-subtle);
+}
+
+.task-card.task-completed .task-text {
+    text-decoration: line-through;
+    color: var(--text-muted);
+}
+
+/* Custom checkbox */
+.task-checkbox {
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--border);
+    border-radius: 7px;
+    background-color: var(--surface);
+    position: relative;
+    flex-shrink: 0;
+    transition: background-color 140ms ease;
+}
+
+.task-checkbox:checked {
+    background-color: var(--primary);
+}
+
+.task-checkbox:checked::after {
+    content: '';
+    position: absolute;
+    left: 6px;
+    top: 2px;
+    width: 6px;
+    height: 11px;
+    border: solid var(--text-on-pastel);
+    border-width: 0 2.5px 2.5px 0;
+    transform: rotate(45deg);
+}
+
+/* Timer ring */
+.timer-track {
+    stroke: var(--secondary);
+}
+
+.timer-progress {
+    stroke: var(--accent);
+    transition: stroke-dashoffset 250ms linear;
+}
+
+/* Quick link rows */
+.quick-link {
+    background-color: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: 2px 2px 0 var(--shadow-color);
+    transition: background-color 140ms ease, transform 120ms ease, box-shadow 120ms ease;
+}
+
+.quick-link:hover {
+    background-color: var(--surface-subtle);
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 var(--shadow-color);
+}
+
+.link-monogram {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    background-color: var(--secondary);
+    border: 1.5px solid var(--border);
+    color: var(--text);
+    font-weight: 800;
+    font-size: 0.875rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+/* Empty state container */
+.empty-box {
+    border: 1.5px dashed var(--border);
+    border-radius: var(--radius-md);
+    background-color: var(--surface-subtle);
+}
+
+/* Native dialogs */
+.neo-dialog {
+    width: min(100% - 2rem, 28rem);
+    margin: auto;
+    padding: 0;
+    background-color: var(--surface);
+    color: var(--text);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: 4px 4px 0 var(--shadow-color);
+}
+
+.neo-dialog::backdrop {
+    background-color: rgba(48, 42, 56, 0.45);
+}
+
+/* Toast banner */
+.neo-toast {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: 3px 3px 0 var(--shadow-color);
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--text-on-pastel);
+    background-color: var(--primary);
+}
+
+.neo-toast-success {
+    background-color: var(--success);
+}
+
+.neo-toast-warning {
+    background-color: var(--warning);
+}
+
+.neo-toast-error {
+    background-color: var(--danger);
+}
+
+.neo-toast-info {
+    background-color: var(--primary);
+}
+
+.neo-kbd {
+    display: inline-block;
+    padding: 0.1rem 0.35rem;
+    font-size: 0.72rem;
+    font-family: inherit;
+    font-weight: 700;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background-color: var(--surface);
+    color: var(--text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+@media print {
+    body {
+        background: #FFFFFF;
+        color: #302A38;
+    }
+
+    button,
+    select,
+    footer,
+    #toastRegion {
+        display: none !important;
+    }
+
+    .neo-card,
+    .task-card {
+        box-shadow: none;
+        break-inside: avoid;
+    }
+}
